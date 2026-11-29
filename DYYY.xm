@@ -1904,7 +1904,30 @@ static void DYYYDisableExtendedRangeForMetalLayer(CAMetalLayer *metalLayer) {
                 BOOL isIPad = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
                 if (@available(iOS 15.0, *)) {
                     if (!isIPad) {
+                        // 方案 A：底部抽屉浮窗。半屏升起、可拖拽升降，上方保留视频画面。
                         settingVC.modalPresentationStyle = UIModalPresentationPageSheet;
+                        UISheetPresentationController *dock = settingVC.sheetPresentationController;
+                        if (dock) {
+                            dock.preferredCornerRadius = 24.0;
+                            dock.prefersGrabberVisible = NO;                    // 手柄自绘，跟随青瓷主题
+                            dock.prefersScrollingExpandsWhenScrolledToEdge = NO; // 列表滚动不把抽屉顶成全屏
+                            if (@available(iOS 16.0, *)) {
+                                UISheetPresentationControllerDetent *halfDock =
+                                    [UISheetPresentationControllerDetent customDetentWithIdentifier:@"DYYYDock"
+                                                                                             resolver:^CGFloat(id<UISheetPresentationControllerDetentResolutionContext> context) {
+                                                                                                 return context.maximumDetentValue * 0.62;
+                                                                                             }];
+                                dock.detents = @[ halfDock, UISheetPresentationControllerDetent.largeDetent ];
+                                dock.selectedDetentIdentifier = @"DYYYDock";
+                                // 半屏档不压暗背景，上方视频继续可见
+                                dock.largestUndimmedDetentIdentifier = @"DYYYDock";
+                            } else {
+                                dock.detents = @[ UISheetPresentationControllerDetent.mediumDetent,
+                                                  UISheetPresentationControllerDetent.largeDetent ];
+                                dock.selectedDetentIdentifier = UISheetPresentationControllerDetentIdentifierMedium;
+                                dock.largestUndimmedDetentIdentifier = UISheetPresentationControllerDetentIdentifierMedium;
+                            }
+                        }
                     } else {
                         settingVC.modalPresentationStyle = UIModalPresentationFullScreen;
                     }
@@ -1929,14 +1952,16 @@ static void DYYYDisableExtendedRangeForMetalLayer(CAMetalLayer *metalLayer) {
                 }
 
                 UIView *handleBar = [[UIView alloc] init];
-                handleBar.backgroundColor = [UIColor whiteColor];
+                // 浮窗手柄：青瓷绿（#4A8C7A），与设置页青瓷雅集一致
+                handleBar.backgroundColor = [UIColor colorWithRed:74/255.0 green:140/255.0 blue:122/255.0 alpha:1.0];
                 handleBar.layer.cornerRadius = 2.5;
                 handleBar.translatesAutoresizingMaskIntoConstraints = NO;
                 [settingVC.view addSubview:handleBar];
 
                 [NSLayoutConstraint activateConstraints:@[
-                    [handleBar.centerXAnchor constraintEqualToAnchor:settingVC.view.centerXAnchor], [handleBar.topAnchor constraintEqualToAnchor:settingVC.view.topAnchor constant:8],
-                    [handleBar.widthAnchor constraintEqualToConstant:40], [handleBar.heightAnchor constraintEqualToConstant:5]
+                    [handleBar.centerXAnchor constraintEqualToAnchor:settingVC.view.centerXAnchor],
+                    [handleBar.topAnchor constraintEqualToAnchor:settingVC.view.topAnchor constant:10],
+                    [handleBar.widthAnchor constraintEqualToConstant:44], [handleBar.heightAnchor constraintEqualToConstant:5]
                 ]];
 
                 [rootViewController presentViewController:settingVC animated:YES completion:nil];

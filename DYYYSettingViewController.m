@@ -133,7 +133,9 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
     self.tableView.dataSource = self;
     self.tableView.backgroundColor = [UIColor clearColor];
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
-    self.tableView.contentInset = UIEdgeInsetsMake(20, 0, 0, 0);
+    // 底部抽屉（半屏 sheet）会改变 view 尺寸，表必须跟随父视图缩放，否则底部超出可视区
+    self.tableView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.tableView.contentInset = UIEdgeInsetsMake(26, 0, 0, 0);
     self.tableView.sectionHeaderTopPadding = 0;
     [self.view addSubview:self.tableView];
 }
