@@ -5,14 +5,15 @@
 
 typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYYYSettingItemTypeTextField, DYYYSettingItemTypePicker };
 
-#define DYYYInk        [UIColor colorWithRed:26/255.0  green:22/255.0 blue:20/255.0 alpha:1.0]
-#define DYYYCinnabar   [UIColor colorWithRed:199/255.0 green:67/255.0  blue:46/255.0 alpha:1.0]
-#define DYYYGold       [UIColor colorWithRed:176/255.0 green:138/255.0 blue:94/255.0 alpha:1.0]
-#define DYYYGoldDim    [UIColor colorWithRed:122/255.0 green:92/255.0  blue:54/255.0 alpha:1.0]
-#define DYYYPaper      [UIColor colorWithRed:237/255.0 green:227/255.0 blue:214/255.0 alpha:1.0]
-#define DYYYGoldLight  [UIColor colorWithRed:232/255.0 green:200/255.0 blue:154/255.0 alpha:1.0]
-#define DYYYCellInk    [UIColor colorWithRed:44/255.0  green:37/255.0  blue:33/255.0 alpha:1.0]
-#define DYYYMuted      [UIColor colorWithRed:154/255.0 green:142/255.0 blue:128/255.0 alpha:1.0]
+/* 方案 D 青瓷雅集：米白底 + 白卡 + 青瓷绿 + 深墨字（宏名沿用，语义换色） */
+#define DYYYInk        [UIColor colorWithRed:38/255.0  green:59/255.0  blue:53/255.0 alpha:1.0]   /* 深墨 #263B35 主文字/标题 */
+#define DYYYCinnabar   [UIColor colorWithRed:74/255.0  green:140/255.0 blue:122/255.0 alpha:1.0]   /* 青瓷绿 #4A8C7A 强调/开关/印章 */
+#define DYYYGold       [UIColor colorWithRed:110/255.0 green:139/255.0 blue:130/255.0 alpha:1.0]   /* #6E8B82 分组头字 */
+#define DYYYGoldDim    [UIColor colorWithRed:175/255.0 green:194/255.0 blue:184/255.0 alpha:1.0]   /* #AFC2B8 描边/细线 */
+#define DYYYPaper      [UIColor colorWithRed:237/255.0 green:241/255.0 blue:236/255.0 alpha:1.0]   /* #EDF1EC 米白底 */
+#define DYYYGoldLight  [UIColor colorWithRed:143/255.0 green:166/255.0 blue:157/255.0 alpha:1.0]   /* #8FA69D 次要字 */
+#define DYYYCellInk    [UIColor colorWithRed:255/255.0 green:255/255.0 blue:255/255.0 alpha:1.0]   /* #FFFFFF 白卡 */
+#define DYYYMuted      [UIColor colorWithRed:110/255.0 green:139/255.0 blue:130/255.0 alpha:1.0]   /* #6E8B82 页脚副字 */
 
 @interface DYYYSettingItem : NSObject
 
@@ -100,15 +101,15 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
 }
 
 - (void)setupAppearance {
-    self.navigationController.navigationBar.barTintColor = DYYYInk;
+    self.navigationController.navigationBar.barTintColor = DYYYPaper;
     self.navigationController.navigationBar.tintColor = DYYYCinnabar;
-    self.navigationController.navigationBar.largeTitleTextAttributes = @{NSForegroundColorAttributeName : DYYYGoldLight};
+    self.navigationController.navigationBar.largeTitleTextAttributes = @{NSForegroundColorAttributeName : DYYYInk};
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
     self.navigationController.navigationBar.prefersLargeTitles = YES;
 }
 
 - (void)setupBlurEffect {
-    UIBlurEffect *blurEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleDark];
+    UIBlurEffect *blurEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleLight];
     self.blurEffectView = [[UIVisualEffectView alloc] initWithEffect:blurEffect];
     self.blurEffectView.frame = self.view.bounds;
     self.blurEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
@@ -121,7 +122,7 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
     [self.blurEffectView.contentView addSubview:self.vibrancyEffectView];
 
     UIView *overlayView = [[UIView alloc] initWithFrame:self.view.bounds];
-    overlayView.backgroundColor = [UIColor colorWithRed:26/255.0 green:22/255.0 blue:20/255.0 alpha:0.94];
+    overlayView.backgroundColor = [UIColor colorWithRed:237/255.0 green:241/255.0 blue:236/255.0 alpha:0.97];
     overlayView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [self.view addSubview:overlayView];
 }
@@ -403,19 +404,19 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
     devLabel.text = @"Developer By @huamidev";
     devLabel.textAlignment = NSTextAlignmentCenter;
     devLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightRegular];
-    devLabel.textColor = DYYYMuted;
+    devLabel.textColor = DYYYGoldLight;
     [footer addSubview:devLabel];
 
     UILabel *verLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 46, w, 22)];
     verLabel.text = [NSString stringWithFormat:@"Version: %@ (20261129)", DYYY_VERSION];
     verLabel.textAlignment = NSTextAlignmentCenter;
     verLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightRegular];
-    verLabel.textColor = DYYYGoldDim;
+    verLabel.textColor = DYYYGoldLight;
     [footer addSubview:verLabel];
 
     UIView *seal = [[UIView alloc] initWithFrame:CGRectMake((w - 40) / 2, 74, 40, 22)];
     seal.backgroundColor = DYYYCinnabar;
-    seal.layer.cornerRadius = 2;
+    seal.layer.cornerRadius = 10;
     seal.layer.masksToBounds = YES;
     UILabel *sealText = [[UILabel alloc] initWithFrame:seal.bounds];
     sealText.text = @"DYYY";
@@ -431,11 +432,11 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
 
 - (void)addTitleGradientAnimation {
     UILabel *titleLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 190, 30)];
-    titleLabel.text = @"D Y Y Y · 设 置";
+    titleLabel.text = @"DYYY 设 置";
     titleLabel.textAlignment = NSTextAlignmentCenter;
     UIFont *serif = [UIFont fontWithName:@"STSong" size:19];
     titleLabel.font = serif ?: [UIFont systemFontOfSize:19 weight:UIFontWeightMedium];
-    titleLabel.textColor = DYYYGoldLight;
+    titleLabel.textColor = DYYYInk;
     self.navigationItem.titleView = titleLabel;
 }
 
@@ -636,21 +637,21 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
         [cell.contentView addSubview:iconView];
 
         UIImageView *iconSymbol = [[UIImageView alloc] initWithFrame:CGRectMake(4, 4, 14, 14)];
-        iconSymbol.tintColor = DYYYPaper;
+        iconSymbol.tintColor = DYYYCinnabar;
         iconSymbol.tag = 778;
         [iconView addSubview:iconSymbol];
 
         UIView *selectedBackgroundView = [[UIView alloc] init];
-        selectedBackgroundView.backgroundColor = [UIColor colorWithRed:58/255.0 green:48/255.0 blue:41/255.0 alpha:1.0];
+        selectedBackgroundView.backgroundColor = [UIColor colorWithRed:207/255.0 green:217/255.0 blue:211/255.0 alpha:1.0];
         cell.selectedBackgroundView = selectedBackgroundView;
     }
 
     cell.textLabel.text = item.title;
-    cell.textLabel.textColor = DYYYPaper;
+    cell.textLabel.textColor = DYYYInk;
     cell.backgroundColor = DYYYCellInk;
 
     UIView *iconView = [cell.contentView viewWithTag:777];
-    iconView.backgroundColor = (indexPath.row % 2 == 0) ? DYYYCinnabar : DYYYGoldDim;
+    iconView.backgroundColor = (indexPath.row % 2 == 0) ? [UIColor colorWithRed:231/255.0 green:240/255.0 blue:235/255.0 alpha:1.0] : [UIColor colorWithRed:207/255.0 green:217/255.0 blue:211/255.0 alpha:1.0];
     UIImageView *iconSymbol = [iconView viewWithTag:778];
     NSArray *sectionSymbols = @[@"gearshape", @"rectangle.on.rectangle", @"eye.slash", @"minus", @"rectangle.badge.xmark", @"slider.horizontal.3", @"sparkles", @"circle.circle"];
     if (indexPath.section < (NSInteger)sectionSymbols.count) {
@@ -659,14 +660,8 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
 
     cell.backgroundView = nil;
 
-    if (indexPath.row == [self.settingSections[indexPath.section] count] - 1) {
-        cell.layer.cornerRadius = 10;
-        cell.layer.maskedCorners = kCALayerMinXMaxYCorner | kCALayerMaxXMaxYCorner;
-        cell.layer.masksToBounds = YES;
-    } else {
-        cell.layer.cornerRadius = 0;
-        cell.layer.maskedCorners = 0;
-    }
+    cell.layer.cornerRadius = 12;
+    cell.layer.masksToBounds = YES;
 
     if (item.type == DYYYSettingItemTypeSwitch) {
         UISwitch *switchView = [[UISwitch alloc] init];
@@ -682,8 +677,8 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
         textField.attributedPlaceholder = [[NSAttributedString alloc] initWithString:item.placeholder attributes:@{NSForegroundColorAttributeName : [UIColor lightGrayColor]}];
         textField.text = [[NSUserDefaults standardUserDefaults] objectForKey:item.key];
         textField.textAlignment = NSTextAlignmentRight;
-        textField.backgroundColor = [UIColor colorWithRed:58/255.0 green:48/255.0 blue:41/255.0 alpha:1.0];
-        textField.textColor = DYYYPaper;
+        textField.backgroundColor = [UIColor colorWithRed:237/255.0 green:241/255.0 blue:236/255.0 alpha:1.0];
+        textField.textColor = DYYYInk;
 
         [textField addTarget:self action:@selector(textFieldDidChange:) forControlEvents:UIControlEventEditingDidEnd];
         textField.tag = indexPath.section * 1000 + indexPath.row;
@@ -699,7 +694,7 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
         }
 
         pickerLabel.text = [self displayValueForKey:item.key value:currentValue];
-        pickerLabel.textColor = DYYYGoldLight;
+        pickerLabel.textColor = DYYYInk;
         pickerLabel.textAlignment = NSTextAlignmentRight;
         pickerLabel.tag = indexPath.section * 1000 + indexPath.row;
 
@@ -721,7 +716,9 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
 
 - (void)tableView:(UITableView *)tableView willDisplayCell:(UITableViewCell *)cell forRowAtIndexPath:(NSIndexPath *)indexPath {
     CGFloat sectionInset = 16;
-    cell.contentView.frame = UIEdgeInsetsInsetRect(cell.bounds, UIEdgeInsetsMake(0, sectionInset, 0, sectionInset));
+    cell.contentView.frame = UIEdgeInsetsInsetRect(cell.bounds, UIEdgeInsetsMake(4, sectionInset, 4, sectionInset));
+    cell.contentView.layer.cornerRadius = 12;
+    cell.contentView.layer.masksToBounds = YES;
 }
 
 #pragma mark - UITableViewDelegate
