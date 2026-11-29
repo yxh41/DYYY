@@ -5,6 +5,15 @@
 
 typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYYYSettingItemTypeTextField, DYYYSettingItemTypePicker };
 
+#define DYYYInk        [UIColor colorWithRed:26/255.0  green:22/255.0 blue:20/255.0 alpha:1.0]
+#define DYYYCinnabar   [UIColor colorWithRed:199/255.0 green:67/255.0  blue:46/255.0 alpha:1.0]
+#define DYYYGold       [UIColor colorWithRed:176/255.0 green:138/255.0 blue:94/255.0 alpha:1.0]
+#define DYYYGoldDim    [UIColor colorWithRed:122/255.0 green:92/255.0  blue:54/255.0 alpha:1.0]
+#define DYYYPaper      [UIColor colorWithRed:237/255.0 green:227/255.0 blue:214/255.0 alpha:1.0]
+#define DYYYGoldLight  [UIColor colorWithRed:232/255.0 green:200/255.0 blue:154/255.0 alpha:1.0]
+#define DYYYCellInk    [UIColor colorWithRed:44/255.0  green:37/255.0  blue:33/255.0 alpha:1.0]
+#define DYYYMuted      [UIColor colorWithRed:154/255.0 green:142/255.0 blue:128/255.0 alpha:1.0]
+
 @interface DYYYSettingItem : NSObject
 
 @property(nonatomic, copy) NSString *title;
@@ -91,9 +100,9 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
 }
 
 - (void)setupAppearance {
-    self.navigationController.navigationBar.barTintColor = [UIColor clearColor];
-    self.navigationController.navigationBar.tintColor = [UIColor whiteColor];
-    self.navigationController.navigationBar.largeTitleTextAttributes = @{NSForegroundColorAttributeName : [UIColor whiteColor]};
+    self.navigationController.navigationBar.barTintColor = DYYYInk;
+    self.navigationController.navigationBar.tintColor = DYYYCinnabar;
+    self.navigationController.navigationBar.largeTitleTextAttributes = @{NSForegroundColorAttributeName : DYYYGoldLight};
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
     self.navigationController.navigationBar.prefersLargeTitles = YES;
 }
@@ -112,7 +121,7 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
     [self.blurEffectView.contentView addSubview:self.vibrancyEffectView];
 
     UIView *overlayView = [[UIView alloc] initWithFrame:self.view.bounds];
-    overlayView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+    overlayView.backgroundColor = [UIColor colorWithRed:26/255.0 green:22/255.0 blue:20/255.0 alpha:0.94];
     overlayView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [self.view addSubview:overlayView];
 }
@@ -386,42 +395,48 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
 }
 
 - (void)setupFooterLabel {
-    self.footerLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 50)];
-    self.footerLabel.text = [NSString stringWithFormat:@"Developer By @huamidev\nVersion: %@ (%@)", DYYY_VERSION, @"20261128"];
-    self.footerLabel.textAlignment = NSTextAlignmentCenter;
-    self.footerLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightRegular];
-    self.footerLabel.textColor = [UIColor colorWithRed:173 / 255.0 green:216 / 255.0 blue:230 / 255.0 alpha:1.0];
-    self.footerLabel.numberOfLines = 2;
-    self.footerLabel.lineBreakMode = NSLineBreakByWordWrapping;
-    self.tableView.tableFooterView = self.footerLabel;
+    CGFloat w = self.view.bounds.size.width;
+    UIView *footer = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, 100)];
+    footer.backgroundColor = [UIColor clearColor];
+
+    UILabel *devLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 20, w, 22)];
+    devLabel.text = @"Developer By @huamidev";
+    devLabel.textAlignment = NSTextAlignmentCenter;
+    devLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightRegular];
+    devLabel.textColor = DYYYMuted;
+    [footer addSubview:devLabel];
+
+    UILabel *verLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 46, w, 22)];
+    verLabel.text = [NSString stringWithFormat:@"Version: %@ (20261129)", DYYY_VERSION];
+    verLabel.textAlignment = NSTextAlignmentCenter;
+    verLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightRegular];
+    verLabel.textColor = DYYYGoldDim;
+    [footer addSubview:verLabel];
+
+    UIView *seal = [[UIView alloc] initWithFrame:CGRectMake((w - 40) / 2, 74, 40, 22)];
+    seal.backgroundColor = DYYYCinnabar;
+    seal.layer.cornerRadius = 2;
+    seal.layer.masksToBounds = YES;
+    UILabel *sealText = [[UILabel alloc] initWithFrame:seal.bounds];
+    sealText.text = @"DYYY";
+    sealText.textAlignment = NSTextAlignmentCenter;
+    UIFont *sealFont = [UIFont fontWithName:@"STSong" size:12];
+    sealText.font = sealFont ?: [UIFont systemFontOfSize:12 weight:UIFontWeightMedium];
+    sealText.textColor = [UIColor whiteColor];
+    [seal addSubview:sealText];
+    [footer addSubview:seal];
+
+    self.tableView.tableFooterView = footer;
 }
 
 - (void)addTitleGradientAnimation {
-    CAGradientLayer *gradient = [CAGradientLayer layer];
-    gradient.colors = @[ (__bridge id)[UIColor systemRedColor].CGColor, (__bridge id)[UIColor systemBlueColor].CGColor ];
-    gradient.startPoint = CGPointMake(0, 0);
-    gradient.endPoint = CGPointMake(1, 0);
-    gradient.frame = CGRectMake(0, 0, 150, 30);
-
-    UIView *titleView = [[UIView alloc] initWithFrame:gradient.frame];
-    [titleView.layer addSublayer:gradient];
-
-    UILabel *titleLabel = [[UILabel alloc] initWithFrame:titleView.bounds];
-    titleLabel.text = self.title;
+    UILabel *titleLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 190, 30)];
+    titleLabel.text = @"D Y Y Y · 设 置";
     titleLabel.textAlignment = NSTextAlignmentCenter;
-    titleLabel.font = [UIFont boldSystemFontOfSize:20];
-    titleLabel.textColor = [UIColor clearColor];
-
-    gradient.mask = titleLabel.layer;
-    self.navigationItem.titleView = titleView;
-
-    CABasicAnimation *colorChange = [CABasicAnimation animationWithKeyPath:@"colors"];
-    colorChange.toValue = @[ (__bridge id)[UIColor systemYellowColor].CGColor, (__bridge id)[UIColor systemGreenColor].CGColor ];
-    colorChange.duration = 2.0;
-    colorChange.autoreverses = YES;
-    colorChange.repeatCount = HUGE_VALF;
-
-    [gradient addAnimation:colorChange forKey:@"colorChangeAnimation"];
+    UIFont *serif = [UIFont fontWithName:@"STSong" size:19];
+    titleLabel.font = serif ?: [UIFont systemFontOfSize:19 weight:UIFontWeightMedium];
+    titleLabel.textColor = DYYYGoldLight;
+    self.navigationItem.titleView = titleLabel;
 }
 
 #pragma mark - Helper Methods
@@ -558,13 +573,18 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
 
     UILabel *titleLabel = [[UILabel alloc] initWithFrame:CGRectMake(15, 0, headerView.bounds.size.width - 50, 44)];
     titleLabel.text = [self tableView:tableView titleForHeaderInSection:section];
-    titleLabel.textColor = [UIColor whiteColor];
-    titleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightMedium];
+    titleLabel.textColor = DYYYGold;
+    UIFont *headerFont = [UIFont fontWithName:@"STSong" size:16];
+    titleLabel.font = headerFont ?: [UIFont systemFontOfSize:16 weight:UIFontWeightMedium];
     [headerView addSubview:titleLabel];
+
+    UIView *goldLine = [[UIView alloc] initWithFrame:CGRectMake(15, 43, headerView.bounds.size.width - 30, 0.5)];
+    goldLine.backgroundColor = DYYYGoldDim;
+    [headerView addSubview:goldLine];
 
     UIImageView *arrowImageView = [[UIImageView alloc] initWithFrame:CGRectMake(titleLabel.frame.origin.x + titleLabel.frame.size.width - 30, 15, 14, 14)];
     arrowImageView.image = [UIImage systemImageNamed:[self.expandedSections containsObject:@(section)] ? @"chevron.down" : @"chevron.right"];
-    arrowImageView.tintColor = [UIColor lightGrayColor];
+    arrowImageView.tintColor = DYYYCinnabar;
     arrowImageView.tag = 100;
     arrowImageView.contentMode = UIViewContentModeScaleAspectFit;
     [headerView addSubview:arrowImageView];
@@ -604,17 +624,38 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
     if (!cell) {
         cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"SettingCell"];
         cell.textLabel.translatesAutoresizingMaskIntoConstraints = NO;
-        [cell.textLabel.leadingAnchor constraintEqualToAnchor:cell.contentView.leadingAnchor constant:16].active = YES;
+        [cell.textLabel.leadingAnchor constraintEqualToAnchor:cell.contentView.leadingAnchor constant:52].active = YES;
         [cell.textLabel.centerYAnchor constraintEqualToAnchor:cell.contentView.centerYAnchor].active = YES;
 
+        UIView *iconView = [[UIView alloc] initWithFrame:CGRectMake(16, 11, 22, 22)];
+        iconView.layer.cornerRadius = 11;
+        iconView.layer.borderWidth = 0.8;
+        iconView.layer.borderColor = DYYYGoldDim.CGColor;
+        iconView.tag = 777;
+        iconView.backgroundColor = DYYYCinnabar;
+        [cell.contentView addSubview:iconView];
+
+        UIImageView *iconSymbol = [[UIImageView alloc] initWithFrame:CGRectMake(4, 4, 14, 14)];
+        iconSymbol.tintColor = DYYYPaper;
+        iconSymbol.tag = 778;
+        [iconView addSubview:iconSymbol];
+
         UIView *selectedBackgroundView = [[UIView alloc] init];
-        selectedBackgroundView.backgroundColor = [UIColor colorWithRed:84 / 255.0 green:84 / 255.0 blue:84 / 255.0 alpha:1.0];
+        selectedBackgroundView.backgroundColor = [UIColor colorWithRed:58/255.0 green:48/255.0 blue:41/255.0 alpha:1.0];
         cell.selectedBackgroundView = selectedBackgroundView;
     }
 
     cell.textLabel.text = item.title;
-    cell.textLabel.textColor = [UIColor whiteColor];
-    cell.backgroundColor = [UIColor colorWithWhite:1 alpha:0.1];
+    cell.textLabel.textColor = DYYYPaper;
+    cell.backgroundColor = DYYYCellInk;
+
+    UIView *iconView = [cell.contentView viewWithTag:777];
+    iconView.backgroundColor = (indexPath.row % 2 == 0) ? DYYYCinnabar : DYYYGoldDim;
+    UIImageView *iconSymbol = [iconView viewWithTag:778];
+    NSArray *sectionSymbols = @[@"gearshape", @"rectangle.on.rectangle", @"eye.slash", @"minus", @"rectangle.badge.xmark", @"slider.horizontal.3", @"sparkles", @"circle.circle"];
+    if (indexPath.section < (NSInteger)sectionSymbols.count) {
+        iconSymbol.image = [UIImage systemImageNamed:sectionSymbols[indexPath.section]];
+    }
 
     cell.backgroundView = nil;
 
@@ -630,6 +671,7 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
     if (item.type == DYYYSettingItemTypeSwitch) {
         UISwitch *switchView = [[UISwitch alloc] init];
         [switchView setOn:[[NSUserDefaults standardUserDefaults] boolForKey:item.key]];
+        switchView.onTintColor = DYYYCinnabar;
         [switchView addTarget:self action:@selector(switchToggled:) forControlEvents:UIControlEventValueChanged];
         switchView.tag = indexPath.section * 1000 + indexPath.row;
         cell.accessoryView = switchView;
@@ -640,8 +682,8 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
         textField.attributedPlaceholder = [[NSAttributedString alloc] initWithString:item.placeholder attributes:@{NSForegroundColorAttributeName : [UIColor lightGrayColor]}];
         textField.text = [[NSUserDefaults standardUserDefaults] objectForKey:item.key];
         textField.textAlignment = NSTextAlignmentRight;
-        textField.backgroundColor = [UIColor colorWithWhite:1 alpha:0.1];
-        textField.textColor = [UIColor whiteColor];
+        textField.backgroundColor = [UIColor colorWithRed:58/255.0 green:48/255.0 blue:41/255.0 alpha:1.0];
+        textField.textColor = DYYYPaper;
 
         [textField addTarget:self action:@selector(textFieldDidChange:) forControlEvents:UIControlEventEditingDidEnd];
         textField.tag = indexPath.section * 1000 + indexPath.row;
@@ -657,7 +699,7 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
         }
 
         pickerLabel.text = [self displayValueForKey:item.key value:currentValue];
-        pickerLabel.textColor = [UIColor whiteColor];
+        pickerLabel.textColor = DYYYGoldLight;
         pickerLabel.textAlignment = NSTextAlignmentRight;
         pickerLabel.tag = indexPath.section * 1000 + indexPath.row;
 
@@ -679,7 +721,7 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
 
 - (void)tableView:(UITableView *)tableView willDisplayCell:(UITableViewCell *)cell forRowAtIndexPath:(NSIndexPath *)indexPath {
     CGFloat sectionInset = 16;
-    cell.contentView.frame = UIEdgeInsetsInsetRect(cell.contentView.frame, UIEdgeInsetsMake(0, sectionInset, 0, sectionInset));
+    cell.contentView.frame = UIEdgeInsetsInsetRect(cell.bounds, UIEdgeInsetsMake(0, sectionInset, 0, sectionInset));
 }
 
 #pragma mark - UITableViewDelegate
