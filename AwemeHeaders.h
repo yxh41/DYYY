@@ -472,6 +472,7 @@ typedef NS_ENUM(NSUInteger, DYEdgeMode) {
 
 @interface AWEBaseListViewController : UIViewController
 - (void)applyBlurEffectIfNeeded;
+- (void)applyCommentPanelHeight;
 - (UILabel *)findCommentLabel:(UIView *)view;
 @end
 
