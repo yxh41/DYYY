@@ -167,6 +167,7 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
             [DYYYSettingItem itemWithTitle:@"屏蔽检测更新" key:@"DYYYNoUpdates" type:DYYYSettingItemTypeSwitch],
             [DYYYSettingItem itemWithTitle:@"去青少年弹窗" key:@"DYYYHideTeenMode" type:DYYYSettingItemTypeSwitch],
             [DYYYSettingItem itemWithTitle:@"评论区毛玻璃" key:@"DYYYEnableCommentBlur" type:DYYYSettingItemTypeSwitch],
+            [DYYYSettingItem itemWithTitle:@"评论面板高度" key:@"DYYYCommentPanelHeight" type:DYYYSettingItemTypePicker],
             [DYYYSettingItem itemWithTitle:@"通知玻璃效果" key:@"DYYYEnableNotificationTransparency" type:DYYYSettingItemTypeSwitch],
             [DYYYSettingItem itemWithTitle:@"毛玻璃透明度" key:@"DYYYCommentBlurTransparent" type:DYYYSettingItemTypeTextField placeholder:@"0-1小数"],
             [DYYYSettingItem itemWithTitle:@"通知圆角半径" key:@"DYYYNotificationCornerRadius" type:DYYYSettingItemTypeTextField placeholder:@"默认12"],
@@ -410,7 +411,7 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
     [footer addSubview:devLabel];
 
     UILabel *verLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 46, w, 22)];
-    verLabel.text = [NSString stringWithFormat:@"Version: %@ (20261129)", DYYY_VERSION];
+    verLabel.text = [NSString stringWithFormat:@"Version: %@ (20261224)", DYYY_VERSION];
     verLabel.textAlignment = NSTextAlignmentCenter;
     verLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightRegular];
     verLabel.textColor = DYYYGoldLight;
@@ -454,6 +455,9 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
     } else if ([key isEqualToString:@"DYYYHDRMode"]) {
         // b16 HDR 三态
         return @[ @"关闭", @"全局屏蔽HDR效果", @"全局过滤HDR作品" ];
+    } else if ([key isEqualToString:@"DYYYCommentPanelHeight"]) {
+        // b31 评论面板高度档位（默认 = 宿主原高度）
+        return @[ @"默认", @"50%", @"60%", @"70%", @"80%", @"90%" ];
     }
     return @[];
 }
@@ -468,6 +472,8 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
         return value ?: @"自动";
     } else if ([key isEqualToString:@"DYYYHDRMode"]) {
         return value ?: @"关闭";
+    } else if ([key isEqualToString:@"DYYYCommentPanelHeight"]) {
+        return value ?: @"默认";
     }
     return [NSString stringWithFormat:@"%@", value];
 }
@@ -479,6 +485,8 @@ typedef NS_ENUM(NSInteger, DYYYSettingItemType) { DYYYSettingItemTypeSwitch, DYY
         return @"自动";
     } else if ([key isEqualToString:@"DYYYHDRMode"]) {
         return @"关闭";
+    } else if ([key isEqualToString:@"DYYYCommentPanelHeight"]) {
+        return @"默认";
     }
     return nil;
 }

@@ -1997,6 +1997,7 @@ static void DYYYDisableExtendedRangeForMetalLayer(CAMetalLayer *metalLayer) {
 - (void)viewDidLayoutSubviews {
     %orig;
     [self applyBlurEffectIfNeeded];
+    [self applyCommentPanelHeight];
 }
 
 %new
@@ -2020,6 +2021,36 @@ static void DYYYDisableExtendedRangeForMetalLayer(CAMetalLayer *metalLayer) {
             }
         }
     }
+}
+%new
+- (void)applyCommentPanelHeight {
+    if (![self isKindOfClass:NSClassFromString(@"AWECommentPanelContainerSwiftImpl.CommentContainerInnerViewController")]) {
+        return;
+    }
+    NSString *option = [[NSUserDefaults standardUserDefaults] stringForKey:@"DYYYCommentPanelHeight"];
+    if (option.length == 0 || [option isEqualToString:@"默认"]) {
+        return;
+    }
+    CGFloat ratio = [option doubleValue] / 100.0;
+    if (ratio < 0.3 || ratio > 0.95) {
+        return;
+    }
+    UIView *panel = self.view;
+    if (!panel || panel.frame.size.width <= 0 || panel.frame.size.height <= 0) {
+        return;
+    }
+    CGFloat screenH = [UIScreen mainScreen].bounds.size.height;
+    CGFloat targetH = floor(screenH * ratio);
+    CGRect f = panel.frame;
+    // 幂等短路：避免与宿主布局形成拉锯
+    if (fabs(f.size.height - targetH) < 1.0) {
+        return;
+    }
+    // 底边不变，只伸缩上边
+    CGFloat bottom = CGRectGetMaxY(f);
+    f.origin.y = bottom - targetH;
+    f.size.height = targetH;
+    panel.frame = f;
 }
 %end
 
