@@ -2036,21 +2036,59 @@ static void DYYYDisableExtendedRangeForMetalLayer(CAMetalLayer *metalLayer) {
         return;
     }
     UIView *panel = self.view;
-    if (!panel || panel.frame.size.width <= 0 || panel.frame.size.height <= 0) {
+    UIView *outer = panel.superview;
+    if (!panel || !outer || [outer isKindOfClass:[UIWindow class]]) {
         return;
     }
     CGFloat screenH = [UIScreen mainScreen].bounds.size.height;
     CGFloat targetH = floor(screenH * ratio);
-    CGRect f = panel.frame;
-    // 幂等短路：避免与宿主布局形成拉锯
-    if (fabs(f.size.height - targetH) < 1.0) {
+    if (panel.frame.size.width <= 0 || outer.frame.size.width <= 0) {
         return;
     }
-    // 底边不变，只伸缩上边
-    CGFloat bottom = CGRectGetMaxY(f);
-    f.origin.y = bottom - targetH;
-    f.size.height = targetH;
-    panel.frame = f;
+
+    // 首次进入打一层视图信息，便于核对拖拽层
+    static char kDYYYCommentHeightLogged;
+    if (!objc_getAssociatedObject(panel, &kDYYYCommentHeightLogged)) {
+        objc_setAssociatedObject(panel, &kDYYYCommentHeightLogged, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        NSUInteger panCount = 0;
+        for (UIView *v in @[ panel, outer ]) {
+            for (UIGestureRecognizer *g in v.gestureRecognizers) {
+                if ([g isKindOfClass:[UIPanGestureRecognizer class]]) panCount++;
+            }
+        }
+        DYYYPrivNote(@"ch.layer", [NSString stringWithFormat:@"outer=%@ f=%@ inner=%@ pan=%lu target=%.0f",
+                                   NSStringFromClass(outer.class), NSStringFromCGRect(outer.frame),
+                                   NSStringFromCGRect(panel.frame), (unsigned long)panCount, targetH]);
+    }
+
+    BOOL changed = NO;
+    // 1) 外层容器底边贴屏幕底（上拉拖拽可能把整体上移）
+    CGRect ow = [outer convertRect:outer.bounds toView:nil];
+    CGFloat winBottom = CGRectGetMaxY(ow);
+    if (fabs(winBottom - screenH) > 1.0) {
+        CGRect of0 = outer.frame;
+        of0.origin.y += (screenH - winBottom);
+        outer.frame = of0;
+        changed = YES;
+    }
+    // 2) 外层容器高度锁定为 targetH，底边不变（阻止上拉继续拉高）
+    CGRect of = outer.frame;
+    if (fabs(of.size.height - targetH) > 1.0) {
+        CGFloat b = CGRectGetMaxY(of);
+        of.origin.y = b - targetH;
+        of.size.height = targetH;
+        outer.frame = of;
+        changed = YES;
+    }
+    // 3) 内层填满外层，消除两层之间露出的黑底
+    if (!CGRectEqualToRect(panel.frame, outer.bounds)) {
+        panel.frame = outer.bounds;
+        changed = YES;
+    }
+    if (changed) {
+        DYYYPrivNote(@"ch.fix", [NSString stringWithFormat:@"%.0f->%.0f outer=%@",
+                                 panel.frame.size.height, targetH, NSStringFromClass(outer.class)]);
+    }
 }
 %end
 
